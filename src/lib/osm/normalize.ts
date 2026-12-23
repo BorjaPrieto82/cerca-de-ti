@@ -50,9 +50,15 @@ export function normalizarLista(
   cat: Categoria,
   centro?: LatLon | null,
 ): Lugar[] {
+  const vistos = new Set<string>();
   return els
     .map((e) => normalizar(e, cat, centro))
     .filter((x): x is Lugar => x !== null)
+    .filter((l) => {
+      if (vistos.has(l.id)) return false;
+      vistos.add(l.id);
+      return true;
+    })
     .sort(
       (a, b) =>
         (a.distanciaKm ?? Infinity) - (b.distanciaKm ?? Infinity),

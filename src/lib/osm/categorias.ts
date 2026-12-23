@@ -40,7 +40,8 @@ export const CATEGORIAS: Record<CategoriaId, Categoria> = {
     plural: "cajeros",
     emoji: "🏧",
     color: "#4f46e5",
-    filtros: ['["amenity"="atm"]'],
+    // Cajeros sueltos (amenity=atm) y cajeros en bancos/comercios (atm=yes).
+    filtros: ['["amenity"="atm"]', '["atm"="yes"]'],
     detalle: (t) => t.operator || t.brand || t.network || t.name || null,
     chips: (t) => comunes(t),
   },

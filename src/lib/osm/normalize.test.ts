@@ -27,6 +27,17 @@ describe("normalizarLista — cajeros", () => {
     expect(r[0].distanciaKm!).toBeLessThan(r[1].distanciaKm!);
   });
 
+  it("deduplica por id (un cajero que casa dos filtros)", () => {
+    const uno = {
+      type: "node" as const,
+      id: 1,
+      lat: 43.37,
+      lon: -5.85,
+      tags: { amenity: "atm", atm: "yes", name: "X" },
+    };
+    expect(normalizarLista([uno, { ...uno }], CATEGORIAS.cajeros, centro)).toHaveLength(1);
+  });
+
   it("descarta elementos sin coordenadas", () => {
     const els: OverpassElement[] = [
       { type: "way", id: 9, tags: { amenity: "atm" } },

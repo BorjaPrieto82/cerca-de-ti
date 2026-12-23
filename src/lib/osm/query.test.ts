@@ -11,6 +11,8 @@ describe("construirQuery", () => {
     });
     expect(q).toContain("[out:json]");
     expect(q).toContain('nwr["amenity"="atm"](around:5000,43.36,-5.84);');
+    // También los cajeros marcados con atm=yes (bancos, comercios).
+    expect(q).toContain('nwr["atm"="yes"](around:5000,43.36,-5.84);');
     expect(q).toContain("out center tags;");
   });
 
