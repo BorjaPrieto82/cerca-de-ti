@@ -47,7 +47,29 @@ describe("buscarElementos", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
-  it("lanza si todos los endpoints fallan", async () => {
+  it("reintenta toda la ronda tras una pausa si todos los espejos fallan", async () => {
+    // 1ª ronda: ambos espejos fallan (saturados); 2ª ronda: el primero responde.
+    const fetchImpl = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("saturado"))
+      .mockRejectedValueOnce(new Error("saturado"))
+      .mockResolvedValueOnce(
+        ok([{ type: "node", id: 1, lat: 1, lon: 2, tags: { amenity: "atm" } }]),
+      );
+    const els = await buscarElementos({
+      lat: 1,
+      lon: 2,
+      radioKm: 5,
+      categoria: CATEGORIAS.cajeros,
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      endpoints: ["a", "b"],
+      esperaMs: 0,
+    });
+    expect(els).toHaveLength(1);
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
+  it("lanza si todos los endpoints fallan en todas las rondas", async () => {
     const fetchImpl = vi.fn().mockRejectedValue(new Error("net"));
     await expect(
       buscarElementos({
@@ -57,7 +79,11 @@ describe("buscarElementos", () => {
         categoria: CATEGORIAS.cajeros,
         fetchImpl: fetchImpl as unknown as typeof fetch,
         endpoints: ["a", "b"],
+        intentos: 2,
+        esperaMs: 0,
       }),
     ).rejects.toThrow();
+    // 2 espejos × 2 rondas.
+    expect(fetchImpl).toHaveBeenCalledTimes(4);
   });
 });
